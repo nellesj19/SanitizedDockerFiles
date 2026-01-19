@@ -1,0 +1,133 @@
+version: "3.3"
+services:
+  
+  radarr3:
+    image: lscr.io/linuxserver/radarr:nightly
+    container_name: radarr3
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Toronto
+      - UMASK_SET=022
+    volumes:
+      - /[Docker Directory]/radarr3/config:/config
+      - /[Plex Directory]/Movies:/movies
+      - /[Plex Directory]/Sports:/sports
+      - /[Plex Directory]/Downloads:/downloads
+    ports:
+      - 9902:7878
+    restart: unless-stopped
+    
+  sonarr3:
+    image: lscr.io/linuxserver/sonarr:develop
+    container_name: sonarr3
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Toronto
+      - UMASK_SET=022
+    volumes:
+      - /[Docker Directory]/sonarr3/config:/config
+      - /[Plex Directory]/Downloads:/downloads
+      - /[Plex Directory]/KidsTV:/kidstv
+      - /[Plex Directory]/RealityTV:/realitytv
+      - /[Plex Directory]/French:/french
+      - /[Plex Directory]/Television:/tv
+    ports:
+      - 9903:8989
+    restart: unless-stopped
+    
+  tautulli:
+    image: ghcr.io/tautulli/tautulli
+    container_name: tautulli
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Toronto
+      - UMASK_SET=022
+    volumes:
+      - /[Docker Directory]/tautulli/config:/config
+    ports:
+      - 9909:8181
+    restart: unless-stopped
+
+  ombi:
+    image: lscr.io/linuxserver/ombi:latest
+    container_name: ombi
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Toronto
+    volumes:
+      - /[Docker Directory]/ombi/config:/config 
+    ports:
+      - 3579:3579
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:develop
+    container_name: prowlarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Toronto
+    volumes:
+      - /[Docker Directory]/prowlarr/config:/config
+    ports:
+      - 9911:9696
+    restart: unless-stopped
+
+  kometa: 
+    image: kometateam/kometa:nightly
+    container_name: kometa
+    environment:
+        - PUID=1000
+        - PGID=1000
+        - TZ=Etc/UTC
+        - PMM_CONFIG=/config/config.yml
+        - PMM_TIME=0500
+        - PMM_RUN=False
+        - PMM_TEST=False
+        - PMM_NO_MISSING=False
+    volumes:
+        - /[Docker Directory]/MetaManager/config:/config
+    
+  swag:
+    image: lscr.io/linuxserver/swag:latest
+    container_name: swag
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Toronto
+      - URL=[domain]
+      - SUBDOMAINS=[subdomain]
+      - VALIDATION=dns
+      - EMAIL=[email]
+      - DNSPLUGIN=[provider]
+      - CF_API_TOKEN=[API Token]
+      - "DOCKER_MODS=linuxserver/mods:swag-dashboard"
+    volumes:
+      - /[Docker Directory]/swag/config:/config
+    ports:
+      - 443:443
+      - 80:80
+      - 81:81
+    restart: unless-stopped
+
+  maintainerr:
+    image: ghcr.io/maintainerr/maintainerr:latest
+    container_name: maintainerr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York
+    volumes:
+      - /[Docker Directory]/maintainerr:/opt/data
+    ports:
+      - "9901:6246" 
+    restart: unless-stopped
+
+
+    

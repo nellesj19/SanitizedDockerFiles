@@ -1,0 +1,53 @@
+version: "3.3"
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:4.6.7-libtorrentv1
+    container_name: qbit
+    network_mode: "service:gluetun"
+    environment:
+        - PUID=1000
+        - PGID=1000
+        - TZ=America/Toronto
+        - WEBUI_PORT=8080
+        - TORRENTING_PORT=6881
+    volumes:
+        - /[Docker Directory]/qbit:/config
+        - /[Plex Directory]/Downloads:/downloads
+        - /[Plex Directory]/temp:/tmp
+    restart: unless-stopped
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - 8888:8888/tcp
+      - 8388:8388/tcp
+      - 8388:8388/udp
+      - 8080:8080
+      - 6881:6881
+      - 6881:6881/udp
+    volumes:
+      - /[Docker Directory]/gluetun:/gluetun
+    secrets:
+      - openvpn_user
+      - openvpn_password
+    environment:
+      - VPN_SERVICE_PROVIDER=[Provider]
+      - SERVER_COUNTRIES=Spain,Switzerland,Romania
+      - FIREWALL_OUTBOUND_SUBNETS=[internal IP ranges]
+      - TZ=America/Toronto
+    restart: unless-stopped
+    
+secrets:
+  openvpn_password:
+    file: /[Directory]/vpn_password.txt
+  openvpn_user:
+    file: /[Directory]/vpn_user.txt
